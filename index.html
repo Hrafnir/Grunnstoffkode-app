@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="no">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Grunnstoffkode</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app">
+      <section class="intro" aria-labelledby="title">
+        <div>
+          <p class="eyebrow">Escape room, rebus og elevoppgaver</p>
+          <h1 id="title">Grunnstoffkode</h1>
+          <p class="lead">
+            Skriv inn tekst og få den oversatt til periodesystem-fliser og atomnummerkode.
+          </p>
+        </div>
+        <div class="sample" aria-hidden="true">
+          <span>K</span><span>O</span><span>S</span>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <div class="input-panel">
+          <label for="phrase">Tekst</label>
+          <textarea id="phrase" spellcheck="false" rows="5" placeholder="Skriv for eksempel: Kos"></textarea>
+          <div class="options">
+            <label class="check">
+              <input id="preserveSpaces" type="checkbox" checked>
+              Behold mellomrom i bildet
+            </label>
+            <label class="check">
+              <input id="uppercaseCode" type="checkbox">
+              Vis symboler som ren tekst
+            </label>
+          </div>
+          <div id="status" class="status" role="status"></div>
+        </div>
+
+        <div class="output-panel">
+          <div class="toolbar">
+            <div>
+              <p class="label">Atomnummerkode</p>
+              <output id="numberCode" class="code">19,8,16</output>
+            </div>
+            <div class="actions">
+              <button id="copyText" type="button">Kopier tekst</button>
+              <button id="downloadPng" type="button">Last ned PNG</button>
+            </div>
+          </div>
+
+          <div id="tileOutput" class="tile-output" aria-live="polite"></div>
+        </div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
