@@ -130,6 +130,12 @@ const outputEl = document.querySelector("#tileOutput");
 const numberCodeEl = document.querySelector("#numberCode");
 const copyButton = document.querySelector("#copyText");
 const downloadButton = document.querySelector("#downloadPng");
+const wordListEl = document.querySelector("#wordList");
+const wordSummaryEl = document.querySelector("#wordSummary");
+const wordSearch = document.querySelector("#wordSearch");
+const languageTabs = document.querySelectorAll(".tab");
+
+let activeLanguage = "no";
 
 input.value = "Kos";
 
@@ -260,6 +266,78 @@ function render() {
   });
 }
 
+function getWordTokens(word) {
+  const result = tokenizeWord(word);
+  if (!result) return null;
+  return {
+    word,
+    symbols: result.tokens.map((element) => element.s).join(" "),
+    numbers: result.tokens.map((element) => element.n).join(",")
+  };
+}
+
+function sortWords(words) {
+  return words.sort((a, b) => a.word.length - b.word.length || a.word.localeCompare(b.word, "nb"));
+}
+
+function getValidWords(language) {
+  const rawWords = (wordBank[language] || "").trim().split(/\s+/);
+  const uniqueWords = [...new Set(rawWords.map((word) => word.trim()).filter(Boolean))];
+  return sortWords(uniqueWords.map(getWordTokens).filter(Boolean));
+}
+
+function addWord(word) {
+  const current = input.value;
+  const separator = current.length === 0 || /\s$/.test(current) ? "" : " ";
+  input.value = `${current}${separator}${word}`;
+  input.focus();
+  render();
+}
+
+function renderWordList() {
+  const query = normalizeText(wordSearch.value.trim()).toLowerCase();
+  const words = getValidWords(activeLanguage).filter((entry) => {
+    return !query || normalizeText(entry.word).toLowerCase().includes(query);
+  });
+
+  wordListEl.innerHTML = "";
+  const languageName = activeLanguage === "no" ? "norske" : "engelske";
+  wordSummaryEl.textContent = `${words.length} ${languageName} ord, sortert etter antall bokstaver og alfabetisk innen hver lengde. Klikk et ord for å legge det til i teksten.`;
+
+  if (words.length === 0) {
+    wordListEl.innerHTML = '<div class="placeholder">Ingen ord i lista matcher søket.</div>';
+    return;
+  }
+
+  const groups = new Map();
+  words.forEach((entry) => {
+    const key = entry.word.length;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(entry);
+  });
+
+  groups.forEach((entries, length) => {
+    const section = document.createElement("section");
+    section.className = "word-group";
+    section.innerHTML = `<h3>${length} bokstaver</h3>`;
+
+    const grid = document.createElement("div");
+    grid.className = "word-grid";
+    entries.forEach((entry) => {
+      const button = document.createElement("button");
+      button.className = "word-chip";
+      button.type = "button";
+      button.title = `${entry.word}: ${entry.symbols} / ${entry.numbers}`;
+      button.innerHTML = `<strong>${entry.word}</strong><span>${entry.symbols} | ${entry.numbers}</span>`;
+      button.addEventListener("click", () => addWord(entry.word));
+      grid.append(button);
+    });
+
+    section.append(grid);
+    wordListEl.append(section);
+  });
+}
+
 function getExportText() {
   const encoded = encode(input.value.trim());
   const tokens = encoded.lines.flat().filter((token) => token.type === "element");
@@ -369,5 +447,14 @@ preserveSpaces.addEventListener("change", render);
 uppercaseCode.addEventListener("change", render);
 copyButton.addEventListener("click", copyText);
 downloadButton.addEventListener("click", downloadPng);
+wordSearch.addEventListener("input", renderWordList);
+languageTabs.forEach((tab) => {
+  tab.addEventListener("click", () => {
+    activeLanguage = tab.dataset.language;
+    languageTabs.forEach((other) => other.classList.toggle("active", other === tab));
+    renderWordList();
+  });
+});
 
 render();
+renderWordList();

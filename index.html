@@ -53,8 +53,27 @@
           <div id="tileOutput" class="tile-output" aria-live="polite"></div>
         </div>
       </section>
+
+      <section class="word-panel" aria-labelledby="wordTitle">
+        <div class="word-header">
+          <div>
+            <p class="eyebrow">Ord som virker</p>
+            <h2 id="wordTitle">Velg ord til en setning</h2>
+          </div>
+          <div class="word-tools">
+            <div class="tabs" role="tablist" aria-label="Språk">
+              <button id="tabNo" class="tab active" type="button" data-language="no">Norsk</button>
+              <button id="tabEn" class="tab" type="button" data-language="en">English</button>
+            </div>
+            <input id="wordSearch" type="search" placeholder="Søk i ordlista" aria-label="Søk i ordlista">
+          </div>
+        </div>
+        <p id="wordSummary" class="word-summary"></p>
+        <div id="wordList" class="word-list"></div>
+      </section>
     </main>
 
+    <script src="word-bank.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

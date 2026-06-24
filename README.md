@@ -18,6 +18,7 @@ Gå deretter til `http://localhost:8000`.
 
 - skriver tekst som periodesystem-fliser
 - viser tydelig feilmelding når teksten ikke kan kodes
+- har norsk og engelsk ordvelger med bare ord som faktisk kan kodes
 - kopierer tekstversjon med symboler og atomnummer
 - laster ned resultatet som PNG
 - fungerer uten byggesteg eller tredjepartsavhengigheter
